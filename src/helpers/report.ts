@@ -66,3 +66,7 @@ export const formatHuman = (
         .flatMap(formatOne)
         .map((line) => `${line}\n`)
         .join('');
+
+/** The command's output for a report: the human text, or the `--json` document. */
+export const format = (report: Report, json = false): string =>
+  json ? `${JSON.stringify(report, null, 2)}\n` : formatHuman(report.workspaces);

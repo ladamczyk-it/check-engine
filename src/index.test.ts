@@ -25,7 +25,7 @@ const lts = { currentLts: 'v24.13.0', maintainedLts: 'v22.13.1' };
 const noInclude = { include: [], lts };
 
 const makeResult = (status: 'pass' | 'fail'): WorkspaceResult =>
-  ({ status }) as unknown as WorkspaceResult;
+  ({ path: '.', status }) as unknown as WorkspaceResult;
 
 const run = async (...argv: string[]): Promise<void> => {
   cli.parse(['node', 'check-engine', ...argv], { run: false });

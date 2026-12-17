@@ -15,6 +15,21 @@ No configuration file required. Run it from the project root.
 - `--json` — also write the report to stdout as one JSON document, `{ ok, lts, workspaces }` (`workspaces` sorted by `path`, `lts` is `null` with `--no-lts`). Human text stays on stderr.
 - `--quiet` — print nothing to stderr when every workspace passes (warnings and advisories included); failures still print in full. Combined with `--json`, the document is still written.
 
+## Programmatic API
+
+ESM, typed. `check()` runs the same check as the command on the current working directory and resolves to the `--json` document; it never prints or sets the exit code.
+
+```js
+import { check, format } from '@ladamczyk/check-engine';
+
+const report = await check({ include: ['dev'], lts: false });
+
+report.ok; // false when any workspace fails
+process.stdout.write(format(report)); // or format(report, true) for JSON
+```
+
+Both options are optional: `include` (`'dev'`, `'peer'`, `'optional'`; default none) and `lts` (default `true`). `check()` rejects on an unknown `include` value, and when the LTS list or the root `package.json` can't be loaded.
+
 ## Node LTS advisory
 
 Unless `--no-lts` is passed, the Node release list is fetched once per run from `https://nodejs.org/download/release/index.json`. When it is unreachable, `./node.json` in the project root is used instead; if neither works the run fails with instructions. Offline? Download `https://nodejs.org/download/release/index.json` to `./node.json` in the project root, or use `--no-lts`.

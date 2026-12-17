@@ -21,7 +21,7 @@ Limits and gotchas:
 - `devDependencies` are checked only when `dependencies` is empty or with `--include dev`.
 - A ranged `engines.node` must be a subset of every dependency range.
 - LTS data comes from nodejs.org, falling back to `./node.json`.
-- The JavaScript API (`checkEngine`, `findWorkspaces`, `fetchNodeInfo`, `buildReport`, `formatHuman`) is not in release 7.8.1; it arrives with the next release.
+- The JavaScript API (`check`, `format`, `checkEngine`, `findWorkspaces`, `fetchNodeInfo`, `buildReport`, `formatHuman`) is not in release 7.8.1; it arrives with the next release.
 
 ## Docs
 

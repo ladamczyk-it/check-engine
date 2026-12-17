@@ -19,12 +19,14 @@ context lives in `AGENTS.md`.
 Helpers in `src/helpers/`:
 
 - **`checkEngine(path, { include, lts })`** — pure: reads one `package.json`, collects `engines.node` from every dependency (or devDependency if dependencies is empty, plus the `include`d groups), and returns a `WorkspaceResult`, with an LTS advisory when `lts` is given. It never exits or writes.
+- **`check({ include, lts })`** — the library call qoq consumes, and what the command runs: fetches the LTS info, expands workspaces, runs `checkEngine` per path and returns the report. Never prints or exits.
 - **`findWorkspaces(cwd, workspaces)`** — expands workspace globs with `node:fs` `globSync`; root first, then sorted.
 - **`fetchNodeInfo(path)`** — current and maintained LTS from nodejs.org (3s timeout), falling back to `./node.json`; throws with instructions if both fail.
 - **`formatHuman(results, { quiet })`** — pure: renders the results as one line per workspace, plus warning and advisory lines; `quiet` returns `''` when every workspace passes.
+- **`format(report, json)`** — the command's text or `--json` output for a report.
 - **`buildReport(results, lts)`** — pure: the `--json` document (`{ ok, lts, workspaces }`, workspaces sorted by path).
 
-The command fetches the LTS info once (skipped by `--no-lts`), resolves the `package.json` files via `findWorkspaces`, and runs `checkEngine` once per path. The human report goes to stderr (`--json` also writes the document to stdout; `--quiet` hides the human text on success), and `process.exitCode` is set to `1` once if any result failed (`process.exit` is never called). A `fetchNodeInfo` error propagates.
+The command validates `--include`, then calls `check`, which fetches the LTS info once (skipped by `--no-lts`). The human report goes to stderr (`--json` also writes the document to stdout; `--quiet` hides the human text on success), and `process.exitCode` is set to `1` once if any result failed (`process.exit` is never called). A `fetchNodeInfo` error propagates.
 
 <!-- docs-site -->
 

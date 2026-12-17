@@ -19,4 +19,15 @@ To catch Node version mismatches before they cause runtime failures, **check-eng
 
 CLI has its own documentation just run `check-engine -help` or `check-engine -h`. Pass `--json` for a machine-readable report on stdout.
 
+## JavaScript API
+
+```js
+import { check, format } from '@ladamczyk/check-engine';
+
+const report = await check();
+
+process.stdout.write(format(report));
+process.exitCode = report.ok ? 0 : 1;
+```
+
 See the full documentation at [check-engine.adamczyk.ovh/docs](https://check-engine.adamczyk.ovh/docs/).
