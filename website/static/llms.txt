@@ -1,38 +1,50 @@
 # Check Engine
 
-> Check Engine (`@ladamczyk/check-engine`) is a Node.js CLI that verifies a package's `engines.node` is compatible with the `engines.node` ranges of its dependencies, in every workspace of a monorepo.
+> Check Engine (`@ladamczyk/check-engine`) is a Node.js CLI and typed ESM library that verifies a package's `engines.node` range in `package.json` is compatible with the `engines.node` requirements of its dependencies across every workspace of a monorepo. Built for JavaScript and TypeScript projects and CI pipelines to catch Node version mismatches before install or runtime.
 
 Full docs: https://check-engine.adamczyk.ovh/llms-full.txt (each page also as Markdown at <page URL>.md)
 
-Run `npx -y @ladamczyk/check-engine`, or install with `npm install --save-dev @ladamczyk/check-engine` and run `check-engine` from the project root. There is no config file.
+Run without installing via `npx -y @ladamczyk/check-engine`, or install with `npm install --save-dev @ladamczyk/check-engine` and run `check-engine` from the project root (commonly wired as `"check:engine": "check-engine"` in `package.json`). Requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`.
 
-Options:
+No configuration file is used. Check Engine reads `engines.node`, dependency fields, and `workspaces` directly from `package.json`, and optionally reads `./node.json` in the project root as an offline fallback for the Node LTS release list.
 
-- `--include <list>`: also check `dev`, `peer`, `optional` dependencies (comma-separated).
-- `--no-lts`: skip the Node LTS lookup and advisory.
-- `--json`: report `{ ok, lts, workspaces }` on stdout; human text stays on stderr.
-- `--quiet`: nothing on stderr when everything passes.
+CLI options (`check-engine [options]`):
 
-Exit codes: `0` every workspace passed; `1` incompatible, invalid or unreadable `engines.node`/`package.json`, bad arguments, or no LTS data.
+- `--include <list>`: also check `dev` (`devDependencies`), `peer` (`peerDependencies`), and `optional` (`optionalDependencies`) groups, comma-separated. Unknown values print an error to stderr and exit `1` without checking anything.
+- `--no-lts`: skip the Node LTS lookup and its advisory.
+- `--json`: write one JSON report (`{ ok, lts, workspaces }`, `workspaces` sorted by `path`, `lts` is `null` with `--no-lts`) to stdout; human-readable output stays on stderr.
+- `--quiet`: print nothing to stderr when every workspace passes (suppressing warnings and advisories); failures still print in full. With `--json`, the JSON document is still written to stdout.
+- `-h`, `--help`: show CLI usage.
+
+Exit codes:
+
+- `0`: every workspace passed. A missing `engines.node` emits a warning and still exits `0` unless dependency ranges contradict each other. Node LTS advisories never change the exit code.
+- `1`: any workspace has incompatible `engines.node`, an invalid `engines.node` range, or an unreadable `package.json`; invalid CLI arguments; or the Node LTS release list could not be loaded from nodejs.org or `./node.json`.
+
+JavaScript and TypeScript API (typed ESM from `@ladamczyk/check-engine`):
+
+- `await check({ include?, lts? })`: runs the same check as the CLI on `process.cwd()` (including workspaces from root `package.json`) and resolves to `{ ok, lts, workspaces }` (`Report`). Never prints or sets `process.exitCode`. `include` accepts `'dev'`, `'peer'`, `'optional'` (default none); `lts` defaults to `true`. Rejects on unknown `include` values or when the LTS list or root `package.json` cannot be loaded.
+- `format(report, json?)`: returns the human-readable text report when `json` is omitted or `false`, or the formatted `--json` document with a trailing newline when `json` is `true`.
+- Lower-level exports: `checkEngine(packageJsonPath, options?)`, `findWorkspaces(cwd, workspaces)`, `fetchNodeInfo(path)`, `buildReport(results, lts)`, `formatHuman(results, opts?)`, `cli` (`cac` instance), and types (`ProjectCheckOptions`, `CheckOptions`, `Report`, `WorkspaceResult`, `WorkspaceBase`, `Conflict`, `DependencyRequirement`, `SkippedDependency`, `LtsInfo`, `IncludeFlag`, `DependencyGroup`).
 
 Limits and gotchas:
 
-- Dependencies must be installed; missing ones are counted as skipped.
-- `devDependencies` are checked only when `dependencies` is empty or with `--include dev`.
-- A ranged `engines.node` must be a subset of every dependency range.
-- LTS data comes from nodejs.org, falling back to `./node.json`.
-- The JavaScript API (`check`, `format`, `checkEngine`, `findWorkspaces`, `fetchNodeInfo`, `buildReport`, `formatHuman`) is not in release 7.8.1; it arrives with the next release.
+- Install dependencies before running: uninstalled dependencies and those without `engines.node` are counted as skipped; malformed dependency ranges are skipped with a warning.
+- Only `dependencies` are checked by default; `devDependencies` are checked automatically only when `dependencies` is empty, or when `--include dev` is passed. A dependency listed in multiple groups is checked once (precedence: `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`).
+- An exact `engines.node` version must satisfy every dependency range (`not-in-range`); a ranged `engines.node` must be a semver subset of every dependency range (`not-subset`). On failure, conflicts and the lowest version satisfying all ranges (`floor`) are reported.
+- Monorepo workspaces come from root `package.json` `workspaces` (array or `{ packages }` object), supporting globs (`fs.globSync`) and `!` exclusions; literal workspace paths that are missing are reported as unreadable. The root is checked first, then each workspace, exiting once at the end.
+- LTS data is fetched once per run from `https://nodejs.org/download/release/index.json` (3 s timeout), falling back to `./node.json` in the project root. Offline environments must save the release index to `./node.json` or pass `--no-lts`. A workspace whose `engines.node` floor has a lower major than the maintained LTS gets an advisory line only.
 
 ## Docs
 
-- [Introduction](https://check-engine.adamczyk.ovh/docs/): install and run.
-- [Command line](https://check-engine.adamczyk.ovh/docs/cli): options, exit codes, LTS lookup.
-- [What it checks](https://check-engine.adamczyk.ovh/docs/what-it-checks): comparison rules and monorepos.
-- [JSON & JavaScript API](https://check-engine.adamczyk.ovh/docs/json-and-api): report shape and exports.
+- [Introduction](https://check-engine.adamczyk.ovh/docs/): how to install and run Check Engine to verify `engines.node` compatibility in `package.json` across monorepo workspaces.
+- [Command line](https://check-engine.adamczyk.ovh/docs/cli): Check Engine CLI options (`--include`, `--no-lts`, `--json`, `--quiet`), CI exit codes, and Node LTS lookup with `./node.json` fallback.
+- [What it checks](https://check-engine.adamczyk.ovh/docs/what-it-checks): how Check Engine reads dependency `engines.node` ranges, checks semver subset compatibility, computes the required floor, and discovers monorepo workspaces.
+- [JSON & JavaScript API](https://check-engine.adamczyk.ovh/docs/json-and-api): the Check Engine `--json` report schema and how to run `engines.node` checks in JavaScript or TypeScript with the ESM `check`, `format`, and helper exports.
 
 ## Optional
 
-- [GitHub repository](https://github.com/ladamczyk-it/check-engine): source and issues.
-- [npm package](https://www.npmjs.com/package/@ladamczyk/check-engine): releases.
+- [GitHub repository](https://github.com/ladamczyk-it/check-engine): source code, changelog, and issue tracker.
+- [npm package](https://www.npmjs.com/package/@ladamczyk/check-engine): published releases and package metadata.
 - [Author's tools](https://adamczyk.ovh/llms.txt): hub llms.txt listing qoq and its sibling tools
-- [qoq](https://qoq.adamczyk.ovh/): code-quality orchestrator; Check Engine enforces Node version compatibility alongside it.
+- [qoq](https://qoq.adamczyk.ovh/): code-quality orchestrator that invokes Check Engine's JavaScript API to enforce Node version compatibility alongside linting, formatting, and other checks.
