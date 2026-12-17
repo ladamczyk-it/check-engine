@@ -1,6 +1,6 @@
 {
   "name": "@ladamczyk/check-engine",
-  "version": "7.8.1",
+  "version": "7.9.0",
   "description": "CLI that checks dependencies engines.node settings and gives You suggestion or errors if needed",
   "keywords": [
     "cli",
