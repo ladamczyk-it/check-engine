@@ -1,7 +1,24 @@
 {
   "compilerOptions": {
-    "outDir": "./bin"
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "allowSyntheticDefaultImports": true,
+    "declaration": true,
+    "esModuleInterop": true,
+    "module": "nodenext",
+    "noImplicitReturns": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "target": "es2024",
+    "rootDir": ".",
+    "outDir": "./lib"
   },
-  "extends": "../../tsconfig.json",
   "include": ["./src"]
 }

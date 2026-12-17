@@ -10,10 +10,22 @@ const external = [...builtinModules, ...Object.keys(pkg.dependencies)];
 export default defineConfig([
   {
     input: {
-      'check-engine': `${sourceDir}/index.ts`,
+      index: `${sourceDir}/index.ts`,
     },
     external,
-    platform: 'node',
+    output: [
+      {
+        dir: './lib',
+        format: 'esm',
+        entryFileNames: '[name].js',
+      },
+    ],
+  },
+  {
+    input: {
+      cli: `${sourceDir}/cli.ts`,
+    },
+    external,
     output: [
       {
         dir: './bin',

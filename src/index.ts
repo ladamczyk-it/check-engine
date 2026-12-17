@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-
 import { getPackageJson } from '@ladamczyk/qoq-utils';
 import cac from 'cac';
 
@@ -9,6 +7,12 @@ import { findWorkspaces } from './helpers/findWorkspaces.ts';
 import { buildReport, formatHuman } from './helpers/report.ts';
 
 import type { IncludeFlag } from './helpers/types.ts';
+
+export { checkEngine, type CheckOptions } from './helpers/checkEngine.ts';
+export { fetchNodeInfo } from './helpers/fetchNodeInfo.ts';
+export { findWorkspaces } from './helpers/findWorkspaces.ts';
+export { buildReport, formatHuman } from './helpers/report.ts';
+export type * from './helpers/types.ts';
 
 export const cli = cac('check-engine');
 
@@ -54,9 +58,3 @@ cli
   });
 
 cli.help();
-
-// Skip auto-parsing when imported under Vitest so the command wiring can be
-// exercised in isolation; the published bin still parses on startup.
-if (!process.env.VITEST) {
-  cli.parse();
-}

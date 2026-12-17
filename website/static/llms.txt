@@ -1,0 +1,38 @@
+# Check Engine
+
+> Check Engine (`@ladamczyk/check-engine`) is a Node.js CLI that verifies a package's `engines.node` is compatible with the `engines.node` ranges of its dependencies, in every workspace of a monorepo.
+
+Full docs: https://check-engine.adamczyk.ovh/llms-full.txt (each page also as Markdown at <page URL>.md)
+
+Run `npx -y @ladamczyk/check-engine`, or install with `npm install --save-dev @ladamczyk/check-engine` and run `check-engine` from the project root. There is no config file.
+
+Options:
+
+- `--include <list>`: also check `dev`, `peer`, `optional` dependencies (comma-separated).
+- `--no-lts`: skip the Node LTS lookup and advisory.
+- `--json`: report `{ ok, lts, workspaces }` on stdout; human text stays on stderr.
+- `--quiet`: nothing on stderr when everything passes.
+
+Exit codes: `0` every workspace passed; `1` incompatible, invalid or unreadable `engines.node`/`package.json`, bad arguments, or no LTS data.
+
+Limits and gotchas:
+
+- Dependencies must be installed; missing ones are counted as skipped.
+- `devDependencies` are checked only when `dependencies` is empty or with `--include dev`.
+- A ranged `engines.node` must be a subset of every dependency range.
+- LTS data comes from nodejs.org, falling back to `./node.json`.
+- The JavaScript API (`checkEngine`, `findWorkspaces`, `fetchNodeInfo`, `buildReport`, `formatHuman`) is not in release 7.8.1; it arrives with the next release.
+
+## Docs
+
+- [Introduction](https://check-engine.adamczyk.ovh/docs/): install and run.
+- [Command line](https://check-engine.adamczyk.ovh/docs/cli): options, exit codes, LTS lookup.
+- [What it checks](https://check-engine.adamczyk.ovh/docs/what-it-checks): comparison rules and monorepos.
+- [JSON & JavaScript API](https://check-engine.adamczyk.ovh/docs/json-and-api): report shape and exports.
+
+## Optional
+
+- [GitHub repository](https://github.com/ladamczyk-it/check-engine): source and issues.
+- [npm package](https://www.npmjs.com/package/@ladamczyk/check-engine): releases.
+- [Author's tools](https://adamczyk.ovh/llms.txt): hub llms.txt listing qoq and its sibling tools
+- [qoq](https://qoq.adamczyk.ovh/): code-quality orchestrator; Check Engine enforces Node version compatibility alongside it.

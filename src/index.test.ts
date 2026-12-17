@@ -1,5 +1,5 @@
 import { getPackageJson } from '@ladamczyk/qoq-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { checkEngine } from './helpers/checkEngine.ts';
 import { fetchNodeInfo } from './helpers/fetchNodeInfo.ts';
@@ -34,9 +34,9 @@ const run = async (...argv: string[]): Promise<void> => {
 };
 
 describe('cli', () => {
-  let stderrMock: ReturnType<typeof vi.spyOn>;
-  let stdoutMock: ReturnType<typeof vi.spyOn>;
-  let exitMock: ReturnType<typeof vi.spyOn>;
+  let stderrMock: MockInstance;
+  let stdoutMock: MockInstance;
+  let exitMock: MockInstance;
 
   beforeEach(() => {
     stderrMock = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);

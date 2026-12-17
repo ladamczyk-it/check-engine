@@ -5,44 +5,75 @@
   "keywords": [
     "cli",
     "ladamczyk",
-    "check-engine"
+    "check-engine",
+    "engines",
+    "node",
+    "monorepo",
+    "ci"
   ],
-  "homepage": "https://github.com/ladamczyk-it/qoq/tree/master/packages/check-engine",
-  "bugs": {
-    "url": "https://github.com/ladamczyk-it/qoq/issues"
-  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ladamczyk-it/qoq.git",
-    "directory": "packages/check-engine"
+    "url": "git+ssh://git@github.com/ladamczyk-it/check-engine.git"
   },
   "license": "MIT",
   "type": "module",
-  "main": "./bin/check-engine.js",
+  "exports": {
+    ".": {
+      "types": "./lib/src/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/src/index.d.ts",
   "bin": {
-    "check-engine": "bin/check-engine.js"
+    "check-engine": "bin/cli.js"
   },
   "files": [
     "bin",
+    "lib",
     "AGENTS.md"
   ],
   "scripts": {
-    "build": "rimraf ./bin && rolldown -c && chmod +x ./bin/check-engine.js",
-    "dev": "npm run build && node ./bin/check-engine.js",
-    "typecheck": "tsc --noEmit"
+    "build": "rimraf ./bin ./lib && rolldown -c && tsc --emitDeclarationOnly && chmod +x ./bin/cli.js",
+    "dev": "npm run build && node ./bin/cli.js",
+    "husky:pre-push": "run-s qoq:check test build",
+    "prepare": "husky",
+    "publish:full": "run-s husky:pre-push publish:release",
+    "publish:release": "npx --package semantic-release --package @semantic-release/changelog --package @semantic-release/git -y semantic-release",
+    "qoq:check": "qoq --check",
+    "qoq:fix": "qoq --fix",
+    "sort:packages:json": "npx -y sort-package-json 'package.json'",
+    "test": "vitest run",
+    "test:coverage": "npm run test -- --coverage"
   },
   "dependencies": {
-    "@ladamczyk/qoq-utils": "^7.8.1",
+    "@ladamczyk/qoq-utils": "7.8.1",
     "cac": "7.1.1",
     "picocolors": "1.1.1",
     "semver": "7.8.6"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@ladamczyk/qoq-cli": "7.8.1",
+    "@ladamczyk/qoq-eslint-v9-ts": "7.8.1",
+    "@ladamczyk/qoq-eslint-v9-ts-react": "7.8.1",
+    "@ladamczyk/qoq-jscpd": "7.8.1",
+    "@ladamczyk/qoq-knip": "7.8.1",
+    "@ladamczyk/qoq-prettier-with-json-sort": "7.8.1",
+    "@ladamczyk/vitest-stderr-digest": "1.0.1",
+    "@types/node": "^22",
     "@types/semver": "7.8.0",
-    "rimraf": "6.1.4",
-    "rolldown": "1.5.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "dotenv": "18.0.10",
+    "husky": "9.1.7",
+    "npm-run-all2": "9.1.0",
+    "rimraf": "6.1.5",
+    "rolldown": "1.5.1",
     "type-fest": "6.0.3",
-    "typescript": "7.0.2"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
@@ -51,5 +82,12 @@
   "publishConfig": {
     "access": "public"
   },
-  "gitHead": "4c369fd421f71f58eb1d8467eaa02d85d2f09263"
+  "homepage": "https://check-engine.adamczyk.ovh",
+  "bugs": {
+    "url": "https://github.com/ladamczyk-it/check-engine/issues"
+  },
+  "author": {
+    "name": "Łukasz Adamczyk",
+    "url": "https://adamczyk.ovh/"
+  }
 }

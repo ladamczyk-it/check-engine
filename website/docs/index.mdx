@@ -1,0 +1,41 @@
+---
+sidebar_label: 'Introduction'
+sidebar_position: 1
+title: 'Check engines.node against your dependencies'
+description: 'Check Engine verifies that the engines.node range in package.json is compatible with what your dependencies require, in every workspace of a monorepo.'
+keywords: [engines.node, node version check, package.json engines, monorepo, ci quality gate]
+---
+
+import styles from '@internal/docusaurus-theme/github-button.module.css';
+
+<a
+  href="https://github.com/ladamczyk-it/check-engine"
+  target="_blank"
+  rel="noopener noreferrer"
+  className={styles.githubButton}
+>
+  <span aria-hidden="true" className={styles.githubButtonIcon} />
+  <span>GitHub</span>
+</a>
+
+# Check Engine
+
+> Content is verified against **`@ladamczyk/check-engine` v7.8.1**.
+
+Check Engine catches Node version mismatches before they fail at runtime: it checks that your package's `engines.node` is compatible with the `engines.node` of its dependencies, in every workspace.
+
+## Install and run
+
+```bash
+npx -y @ladamczyk/check-engine
+# or
+npm install --save-dev @ladamczyk/check-engine
+```
+
+Run it from the project root. No configuration file is needed.
+
+```json
+"scripts": {
+  "check:engine": "check-engine"
+}
+```
