@@ -32,7 +32,7 @@ Both options are optional: `include` (`'dev'`, `'peer'`, `'optional'`; default n
 
 ## Node LTS advisory
 
-Unless `--no-lts` is passed, the Node release list is fetched once per run from `https://nodejs.org/download/release/index.json`. When it is unreachable, `./node.json` in the project root is used instead; if neither works the run fails with instructions. Offline? Download `https://nodejs.org/download/release/index.json` to `./node.json` in the project root, or use `--no-lts`.
+Unless `--no-lts` is passed, the Node release list is fetched once per run from `https://nodejs.org/download/release/index.json` alongside `https://raw.githubusercontent.com/nodejs/Release/main/schedule.json` so all non-EOL LTS majors stay recognized during overlap windows (falling back to the top two LTS majors if the schedule is unreachable). When `index.json` is unreachable, `./node.json` in the project root is used instead; if neither works the run fails with instructions. Offline? Download `https://nodejs.org/download/release/index.json` to `./node.json` in the project root, or use `--no-lts`.
 
 A workspace whose `engines.node` floor has a lower major than the maintained LTS gets a yellow `⚠` advisory line. The advisory never changes the result or the exit code.
 
