@@ -25,22 +25,22 @@ JavaScript and TypeScript API (typed ESM from `@ladamczyk/check-engine`):
 
 - `await check({ include?, lts? })`: runs the same check as the CLI on `process.cwd()` (including workspaces from root `package.json`) and resolves to `{ ok, lts, workspaces }` (`Report`). Never prints or sets `process.exitCode`. `include` accepts `'dev'`, `'peer'`, `'optional'` (default none); `lts` defaults to `true`. Rejects on unknown `include` values or when the LTS list or root `package.json` cannot be loaded.
 - `format(report, json?)`: returns the human-readable text report when `json` is omitted or `false`, or the formatted `--json` document with a trailing newline when `json` is `true`.
-- Lower-level exports: `checkEngine(packageJsonPath, options?)`, `findWorkspaces(cwd, workspaces)`, `fetchNodeInfo(path)`, `buildReport(results, lts)`, `formatHuman(results, opts?)`, `cli` (`cac` instance), and types (`ProjectCheckOptions`, `CheckOptions`, `Report`, `WorkspaceResult`, `WorkspaceBase`, `Conflict`, `DependencyRequirement`, `SkippedDependency`, `LtsInfo`, `IncludeFlag`, `DependencyGroup`).
+- Lower-level exports: `checkEngine(packageJsonPath, options?)`, `findWorkspaces(cwd, workspaces)`, `fetchNodeInfo(path)`, `buildReport(results, lts)`, `formatHuman(results, opts?)`, `cli` (`cac` instance), and TypeScript types (`ProjectCheckOptions`, `CheckOptions`, `Report`, `WorkspaceResult`, `WorkspaceBase`, `Conflict`, `DependencyRequirement`, `SkippedDependency`, `LtsInfo`, `IncludeFlag`, `DependencyGroup`).
 
 Limits and gotchas:
 
-- Install dependencies before running: uninstalled dependencies and those without `engines.node` are counted as skipped; malformed dependency ranges are skipped with a warning.
+- Install dependencies before running: uninstalled dependencies (`not-installed`) and those without `engines.node` (`no-engines`) are counted as skipped; malformed dependency ranges (`malformed-range`) are skipped with a warning.
 - Only `dependencies` are checked by default; `devDependencies` are checked automatically only when `dependencies` is empty, or when `--include dev` is passed. A dependency listed in multiple groups is checked once (precedence: `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`).
-- An exact `engines.node` version must satisfy every dependency range (`not-in-range`); a ranged `engines.node` must be a semver subset of every dependency range (`not-subset`). On failure, conflicts and the lowest version satisfying all ranges (`floor`) are reported.
-- Monorepo workspaces come from root `package.json` `workspaces` (array or `{ packages }` object), supporting globs (`fs.globSync`) and `!` exclusions; literal workspace paths that are missing are reported as unreadable. The root is checked first, then each workspace, exiting once at the end.
-- LTS data is fetched once per run from `https://nodejs.org/download/release/index.json` (3 s timeout), falling back to `./node.json` in the project root. Offline environments must save the release index to `./node.json` or pass `--no-lts`. A workspace whose `engines.node` floor has a lower major than the maintained LTS gets an advisory line only.
+- An exact `engines.node` version must satisfy every dependency range (`not-in-range`); a ranged `engines.node` must be a semver subset of every dependency range (`not-subset`). On failure, conflicting dependencies and the lowest version satisfying all ranges (`floor`, or `null` when mutually unsatisfiable) are reported.
+- Monorepo workspaces come from root `package.json` `workspaces` (array or `{ packages }` object), supporting globs (`fs.globSync`) and `!` exclusions; missing literal workspace paths are reported as `unreadable`. The root is checked first, then each workspace, exiting once at the end.
+- LTS data is fetched once per run in parallel from `https://nodejs.org/download/release/index.json` and `https://raw.githubusercontent.com/nodejs/Release/main/schedule.json` (3 s timeout each) so all non-EOL LTS majors stay recognized during overlap windows (`currentLts` is the highest active LTS major; `maintainedLts` is the oldest non-EOL LTS major). If the schedule is unreachable, invalid, or has no active match, Check Engine falls back to the top two LTS majors from the release list. If `index.json` is unreachable, `./node.json` in the project root is used; offline environments must save the release index to `./node.json` or pass `--no-lts`. A workspace whose `engines.node` floor has a lower major than `maintainedLts` gets an advisory line on stderr only.
 
 ## Docs
 
-- [Introduction](https://check-engine.adamczyk.ovh/docs/): how to install and run Check Engine to verify `engines.node` compatibility in `package.json` across monorepo workspaces.
-- [Command line](https://check-engine.adamczyk.ovh/docs/cli): Check Engine CLI options (`--include`, `--no-lts`, `--json`, `--quiet`), CI exit codes, and Node LTS lookup with `./node.json` fallback.
-- [What it checks](https://check-engine.adamczyk.ovh/docs/what-it-checks): how Check Engine reads dependency `engines.node` ranges, checks semver subset compatibility, computes the required floor, and discovers monorepo workspaces.
-- [JSON & JavaScript API](https://check-engine.adamczyk.ovh/docs/json-and-api): the Check Engine `--json` report schema and how to run `engines.node` checks in JavaScript or TypeScript with the ESM `check`, `format`, and helper exports.
+- [Introduction](https://check-engine.adamczyk.ovh/docs/): how to install and run Check Engine to verify `engines.node` compatibility in `package.json` across every workspace of a monorepo.
+- [Command line](https://check-engine.adamczyk.ovh/docs/cli): Check Engine CLI options (`--include`, `--no-lts`, `--json`, `--quiet`), CI exit codes, and how the Node LTS lookup and offline `./node.json` fallback work.
+- [What it checks](https://check-engine.adamczyk.ovh/docs/what-it-checks): how Check Engine reads dependency `engines.node` ranges, decides semver subset compatibility, computes the required floor, and discovers monorepo workspaces.
+- [JSON & JavaScript API](https://check-engine.adamczyk.ovh/docs/json-and-api): inspect the Check Engine `--json` report schema and run `engines.node` checks in JavaScript or TypeScript with the ESM `check`, `format`, and helper exports.
 
 ## Optional
 

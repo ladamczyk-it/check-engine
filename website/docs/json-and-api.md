@@ -4,7 +4,14 @@ sidebar_position: 4
 title: 'Check Engine JSON report and JavaScript API'
 description: 'Inspect the Check Engine --json report schema and run engines.node checks in JavaScript or TypeScript with the ESM check, format and helper exports.'
 keywords:
-  [check-engine api, check-engine json, engines.node, json report, checkEngine, esm, typescript]
+  - check-engine api
+  - check-engine json
+  - engines.node
+  - json report
+  - checkEngine
+  - fetchNodeInfo
+  - esm
+  - typescript
 ---
 
 # JSON report and JavaScript API
@@ -97,7 +104,7 @@ The package also exports its lower-level building blocks and types:
 
 - `checkEngine(packageJsonPath, options?)`: checks a single `package.json` file and returns a `WorkspaceResult`.
 - `findWorkspaces(cwd, workspaces)`: expands workspace patterns (root first, then sorted).
-- `fetchNodeInfo(path)`: fetches current and maintained Node LTS versions from nodejs.org with fallback to `path`.
+- `fetchNodeInfo(path)`: fetches the current and oldest non-EOL maintained Node LTS versions from nodejs.org and the `nodejs/Release` schedule (3 s timeout each, in parallel), falling back to `path` for the release list and to the top two LTS majors if the schedule is unavailable.
 - `buildReport(results, lts)`: builds the `{ ok, lts, workspaces }` report sorted by `path`.
 - `formatHuman(results, opts?)`: renders workspace results as human-readable text; pass `{ quiet: true }` to return `''` when every workspace passes.
 - `cli`: the `cac` command instance, along with the TypeScript types (`ProjectCheckOptions`, `CheckOptions`, `Report`, `WorkspaceResult`, `WorkspaceBase`, `Conflict`, `DependencyRequirement`, `SkippedDependency`, `LtsInfo`, `IncludeFlag` and `DependencyGroup`).
