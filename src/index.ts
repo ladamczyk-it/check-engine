@@ -1,4 +1,4 @@
-import cac from 'cac';
+import { cac } from 'cac';
 
 import { check, includeError } from './helpers/check.ts';
 import { format, formatHuman } from './helpers/report.ts';

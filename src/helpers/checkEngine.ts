@@ -57,6 +57,7 @@ const resolveDependencies = (
     let range: string | undefined;
 
     try {
+      // @todo getPackageInfo returns untyped packageJson; drop disable once typed.
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       range = getPackageInfo(name, { paths }).packageJson?.engines?.node as string | undefined;
     } catch {
@@ -76,7 +77,6 @@ const resolveDependencies = (
   return { requirements, skipped };
 };
 
-// eslint-disable-next-line @typescript-eslint/naming-convention -- name fixed by the milestone contract
 export interface CheckOptions {
   include: readonly IncludeFlag[];
   lts: LtsInfo | null;
