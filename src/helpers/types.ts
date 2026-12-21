@@ -1,6 +1,8 @@
-/* eslint-disable @typescript-eslint/naming-convention -- names are fixed by the milestone contract */
 export type DependencyGroup =
-  'dependencies' | 'devDependencies' | 'peerDependencies' | 'optionalDependencies';
+  | 'dependencies'
+  | 'devDependencies'
+  | 'peerDependencies'
+  | 'optionalDependencies';
 export type IncludeFlag = 'dev' | 'peer' | 'optional';
 export interface LtsInfo {
   currentLts: string;

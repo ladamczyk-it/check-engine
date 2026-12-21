@@ -17,7 +17,6 @@ export const includeError = (include: readonly string[]): string | null => {
     : `Unknown --include value "${bad}"; allowed: ${INCLUDE_FLAGS.join(', ')}`;
 };
 
-// eslint-disable-next-line @typescript-eslint/naming-convention -- matches CheckOptions
 export interface ProjectCheckOptions {
   /** Extra dependency groups to check. */
   include?: readonly IncludeFlag[];
