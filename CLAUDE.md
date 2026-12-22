@@ -10,7 +10,7 @@
 # check-engine
 
 Checks a package's `engines.node` against its dependencies' requirements, per workspace. Consumer-facing
-context lives in `AGENTS.md`.
+context lives in `README.md`.
 
 `src/index.ts` wires the `cac` command and is the library entry; `src/cli.ts` is the bin and only parses argv.
 
